@@ -78,6 +78,20 @@
       <details class="card review-card" id="assistant-card">
         <summary>AI Review &amp; Automation</summary>
         <div class="body">
+          <details class="relay" id="audit-settings">
+            <summary>Agentic Assist · Personal Codex</summary>
+            <div class="body">
+              <p class="hint">Use the Codex account signed in on this computer. The local helper sends the submitted script and shot plan to Codex.</p>
+              <p id="audit-connection" class="run-status" role="status">Codex helper is disconnected.</p>
+              <button type="button" class="text-button" id="audit-copy-id">Copy Extension ID</button>
+              <a href="https://github.com/norvin-boop/flow-prompt-workbench#agentic-assist-with-personal-codex" target="_blank" rel="noreferrer">Personal Codex setup ↗</a>
+              <label>Local helper pairing code<input type="password" id="audit-pairing" maxlength="43" autocomplete="off" spellcheck="false"></label>
+              <div class="buttons">
+                <button id="audit-connect" type="button">Pair Codex Helper</button>
+                <button id="audit-disconnect" class="secondary" type="button" disabled>Disconnect</button>
+              </div>
+            </div>
+          </details>
           <p class="hint">Let your assistant decide when a stage is ready. A Flow failure stops the run.</p>
           <div class="columns">
             <label>Assistant<select id="provider"><option>Codex</option><option>Claude</option><option>Gemini</option><option>ChatGPT</option><option>Other</option></select></label>
@@ -174,6 +188,22 @@
       </div>
     </details>
   </main>
+  <template id="audit-template">
+    <details class="relay audit-action">
+      <summary>Agentic Assist · Audit Shot Direction</summary>
+      <div class="body">
+        <p class="hint">Pair your local Codex helper in Presets &amp; Settings to review the written plan before generating frames.</p>
+        <label>Flow shot plan<textarea id="audit-plan" rows="5" maxlength="56000" placeholder="Paste the draft or revised shot plan from Flow"></textarea></label>
+        <label>Approved sheet assignments<textarea id="audit-sheets" rows="3" maxlength="5000" placeholder="Char 1 = lead talent&#10;Loc 1 = kitchen"></textarea></label>
+        <label>Script <span class="muted">(if missing from Project Setup)</span><textarea id="audit-script" rows="3" maxlength="36000"></textarea></label>
+        <button id="audit-run" type="button" disabled>Audit with My Codex</button>
+        <p id="audit-status" class="run-status" role="status">Paste the current Flow draft to start.</p>
+        <ul id="audit-findings" class="audit-findings" hidden></ul>
+        <label id="audit-revision-wrap" hidden>Proposed revision<textarea id="audit-revision" rows="6" readonly></textarea></label>
+        <button id="audit-stage" type="button" class="secondary" hidden>Insert Revision in Flow</button>
+      </div>
+    </details>
+  </template>
   <dialog id="style-dialog" aria-labelledby="zoom-title">
     <div class="zoom-heading"><h2 id="zoom-title">Style reference</h2><form method="dialog"><button class="secondary" type="submit">Close</button></form></div>
     <div class="zoom-controls">

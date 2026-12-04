@@ -1,5 +1,6 @@
 import { audioActions, defaultPreset, defaultSettings, getPreset, makePrompt, migrateSettings, modes, presetKey, stages } from './prompts.js';
 import { setupReviewPanel } from './review-panel.js';
+import { setupAuditPanel } from './audit-panel.js';
 import { encodeStyle, readStyles, saveStyle, toPng } from './styles.js';
 import { driveFolder } from './drive.js';
 import { setupDriveAccount } from './drive-account.js';
@@ -192,6 +193,7 @@ async function refresh() {
     }
     active = next;
     settings = migrateSettings(saved?.settings);
+    auditPanel.load(next?.key);
     $('project').hidden = !next;
     $('no-project').hidden = Boolean(next);
     $('preview-card').hidden = true;
@@ -310,6 +312,7 @@ function setupActions() {
       run.addEventListener('click', () => prepare(action).catch(error => status(error.message, true)));
       item.append(run);
     }
+    if (stage.actions.some(([action]) => action === 'plan')) item.append($('audit-template').content.cloneNode(true));
     $('actions').append(item);
   });
   for (const [action, name] of optionActions) {
@@ -328,6 +331,17 @@ function showPreset() {
 }
 
 setupActions();
+const auditPanel = setupAuditPanel({
+  $, on, status, currentTarget, showPreview,
+  getContext: () => ({
+    script: settings.script,
+    direction: makePrompt('plan', { ...settings, script: '' }, selectedStyle(), overrides)
+  })
+});
+on('audit-copy-id', 'click', async () => {
+  await navigator.clipboard.writeText(chrome.runtime.id);
+  status('Extension ID copied.');
+});
 $('version').textContent = 'v' + chrome.runtime.getManifest().version;
 for (const name of Object.keys(defaultSettings)) {
   on(name, 'change', async () => {

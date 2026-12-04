@@ -77,6 +77,11 @@ button:disabled { opacity: .5; cursor: default; box-shadow: none; }
 .relay { border: 1px solid var(--border); }
 .relay > summary { padding: 6px 8px; }
 .relay .body { padding: 4px 8px 8px; }
+.audit-action { margin-top: 8px; }
+.audit-findings { margin: 0; padding-left: 20px; overflow-wrap: anywhere; }
+.audit-findings li + li { margin-top: 4px; }
+#audit-status[data-state="ready"] { color: var(--green); }
+#audit-status[data-state="revise"], #audit-status[data-state="blocked"] { color: var(--amber); }
 .run-status { margin: 0; padding: 5px; font-size: 11px; border: 1px solid var(--border); overflow-wrap: anywhere; }
 .run-status[data-state="stopped"] { background: var(--alert-bg); color: var(--red); }
 a { color: var(--focus); }

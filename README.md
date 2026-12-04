@@ -1,4 +1,4 @@
-# Flow Prompt Workbench 1.5.0
+# Flow Prompt Workbench 1.6.0
 
 A Chrome and Microsoft Edge sidebar with saved Google Flow Agent prompts.
 
@@ -27,7 +27,7 @@ A Chrome and Microsoft Edge sidebar with saved Google Flow Agent prompts.
 4. **Video.** Generate remaining first takes from approved start frames. Tell the Agent which takes are approved and which need revisions. Give the exact title and notes for each flagged take. Use **Revise Takes With Notes** to request fresh versions.
 5. **Delivery.** Ask the Agent to collect the approved finals. Verify and download the collection in Flow, then add it under Output.
 
-The remaining workflow buttons prepare drafts. Review and send them in Flow. Keep approvals, selections, and revision notes in the same Agent session.
+The remaining workflow buttons prepare drafts. Review and send them in Flow. Keep approvals, selections, and revision notes in the same Agent session. Use **Agentic Assist** under **Shot Direction** to have Codex audit the plan before approving it.
 
 ## Output and delivery
 
@@ -61,6 +61,24 @@ Workbench uses Google Picker to obtain access to a specific destination folder. 
 - **Stop** ends the relay. A visible Flow error, interrupted request, or uncertain submission also stops it. Check the Flow Agent before starting another run. The extension does not retry a submission.
 
 The relay uses your existing assistant chat through the clipboard. Open a review at the next checkpoint only after Flow shows the result of the previous request. The extension cannot monitor failures Flow does not expose in the visible interface.
+
+## Agentic Assist with personal Codex
+
+Use your local Codex sign-in to review a written shot plan. Your script, approved sheet assignments, shot plan, and planning instructions are sent to Codex when you click **Audit with My Codex**. Each specialist runs the helper on their own computer with their own sign-in.
+
+1. Install Node.js 22 or later and the [Codex CLI](https://learn.chatgpt.com/docs/codex/cli). Run `codex login status` in a terminal. If the CLI is signed out, run `codex login` and sign in to your account.
+2. In Workbench, open **Presets & Settings → AI Review & Automation → Agentic Assist · Personal Codex** and select **Copy Extension ID**. From the extracted extension folder, run:
+
+   ```powershell
+   node codex-bridge.mjs "YOUR_EXTENSION_ID"
+   ```
+
+   If the helper cannot find the CLI, pass the path to the Codex executable as a second argument. On Windows, use the native `codex.exe` path. The helper uses localhost port 7464. Keep the terminal open.
+3. Enter the pairing code printed by the helper and select **Pair Codex Helper**. Allow the local connection if prompted. The code belongs to that helper run. Pair again after restarting the helper.
+4. In the intended Flow project, draft shot direction as usual. Under **Inputs → Workflow → Shot Direction → Agentic Assist**, paste Flow’s draft and the approved `Char` and `Loc` assignments. Enter the script here if it was supplied only in Flow. Select **Audit with My Codex**.
+5. Review the findings. If Codex suggests changes, **Insert Revision in Flow** prepares a text draft in the linked Flow Agent composer. Review it and send it yourself. Paste Flow’s revised plan back into Workbench and click **Audit with My Codex** to check it again. Approve the final plan in Flow before generating start frames.
+
+Agentic Assist reviews the written plan. Review generated media in Flow to verify the actual performance, continuity, and edit timing. The helper runs one audit at a time and stops on failure.
 
 ## Presets and appearance
 
