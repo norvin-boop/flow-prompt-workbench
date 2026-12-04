@@ -1,6 +1,7 @@
 import { audioActions, defaultPreset, defaultSettings, getPreset, makePrompt, migrateSettings, modes, presetKey, stages } from './prompts.js';
 import { setupReviewPanel } from './review-panel.js';
 import { setupAuditPanel } from './audit-panel.js';
+import { setupUpdatePanel } from './update-panel.js';
 import { encodeStyle, readStyles, saveStyle, toPng } from './styles.js';
 import { driveFolder } from './drive.js';
 import { setupDriveAccount } from './drive-account.js';
@@ -342,7 +343,9 @@ on('audit-copy-id', 'click', async () => {
   await navigator.clipboard.writeText(chrome.runtime.id);
   status('Extension ID copied.');
 });
-$('version').textContent = 'v' + chrome.runtime.getManifest().version;
+const installedVersion = chrome.runtime.getManifest().version;
+$('version').textContent = 'v' + installedVersion;
+setupUpdatePanel({ $, on, installed: installedVersion });
 for (const name of Object.keys(defaultSettings)) {
   on(name, 'change', async () => {
     const saving = saveSetting(name, $(name).value);

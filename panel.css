@@ -31,6 +31,8 @@ h1 { font-size: 19px; font-weight: 900; letter-spacing: -.6px; }
 h2 { font-size: 19px; font-weight: 850; letter-spacing: -.3px; }
 h3 { font-size: 14px; font-weight: 800; }
 .version { border: 1px solid var(--border); padding: 1px 4px; font: 700 11px/1.5 Consolas, monospace; }
+.update-indicator { color: var(--green); }
+.update-download { padding: 0; }
 .theme-label { color: var(--muted); font-size: 11px; }
 .theme { width: auto; margin: 0; padding: 2px 5px; }
 .signal { display: inline-flex; gap: 6px; align-items: center; font-weight: 750; font-size: 11px; }

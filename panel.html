@@ -9,7 +9,9 @@
 </head>
 <body>
   <header class="banner">
-    <div class="topline"><h1>Flow Prompt Workbench</h1><span id="version" class="version"></span></div>
+    <div class="topline"><h1>Flow Prompt Workbench</h1><span id="version" class="version"></span>
+      <button id="open-update" class="text-button update-indicator" type="button" hidden>Update available</button>
+    </div>
     <div class="connection">
       <span id="agent-state" class="signal"><span class="signal-dot" aria-hidden="true"></span><span id="connection">Checking active tab…</span></span>
       <button id="link-editor" class="text-button" type="button" disabled>Link Agent box</button>
@@ -135,6 +137,20 @@
         <div class="buttons"><button id="save-preset" class="secondary" type="button">Save Preset</button><button id="restore-preset" class="text-button" type="button">Restore Default</button></div>
       </div>
     </details>
+
+      <details class="card" id="updates-card">
+        <summary>Extension Updates</summary>
+        <div class="body">
+          <label class="check"><input id="update-enabled" type="checkbox" checked> Check GitHub every 10 minutes</label>
+          <p id="update-status" class="hint" role="status">Waiting for the first version check.</p>
+          <p id="update-time" class="hint" hidden></p>
+          <button id="check-update" type="button" class="secondary">Check Now</button>
+          <div id="update-download" class="body update-download" hidden>
+            <a id="download-update" class="secondary" target="_blank" rel="noreferrer">Download Update ZIP ↗</a>
+            <p class="hint">Extract the ZIP, replace the files in your existing extension folder, and select Reload on the browser’s Extensions page.</p>
+          </div>
+        </div>
+      </details>
 
       <section class="card appearance">
         <div class="body">

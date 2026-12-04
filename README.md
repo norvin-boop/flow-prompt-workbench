@@ -1,4 +1,4 @@
-# Flow Prompt Workbench 1.6.0
+# Flow Prompt Workbench 1.7.0
 
 A Chrome and Microsoft Edge sidebar with saved Google Flow Agent prompts.
 
@@ -8,6 +8,14 @@ A Chrome and Microsoft Edge sidebar with saved Google Flow Agent prompts.
 2. For a new installation, open `chrome://extensions` or `edge://extensions`. Enable **Developer mode**, click **Load unpacked**, and select the folder containing `manifest.json`.
 3. Open or refresh a Google Flow project and turn on **Agent**. Expand its panel. Open **Flow Prompt Workbench** from the browser’s Extensions menu. The sidebar indicator turns green when it finds the Agent composer.
 4. If the indicator is red, click **Link Agent box**, then click inside the Agent prompt field in Flow within 30 seconds. The sidebar confirms when the composer is ready. **Prompt Preview** also offers **Copy Prompt**. Existing Flow drafts are preserved.
+
+## GitHub update checks
+
+Starting with v1.7.0, Workbench checks the public `main` branch on GitHub about every 10 minutes while the browser is running. When the manifest has a higher version, the browser toolbar shows **NEW** and the sidebar offers **Download Update ZIP**. The check reads the public manifest and requires no GitHub account.
+
+Under **Presets & Settings → Extension Updates**, use **Check Now** or turn off scheduled checks. For unpacked installations, extract the ZIP and replace the files in the same local extension folder, then select **Reload** in the browser’s Extensions page. Keeping the folder preserves the extension identity and local data. GitHub checks do not install code. Chrome Web Store, Edge Add-ons, or managed distribution can provide browser-managed installation of updates.
+
+When shipping an update through GitHub, bump `manifest.json`’s version and push the completed change to `main`. Commits that leave the version unchanged do not trigger a new-version notice. The ZIP link downloads the current `main` snapshot.
 
 ## Project setup
 
