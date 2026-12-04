@@ -10,7 +10,8 @@ param (
 
 $ErrorActionPreference = 'Stop'
 $nodePath = (Get-Command node.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
-if ([int]((& $nodePath -p 'process.versions.node.split(".")[0]') | Select-Object -Last 1) -lt 22) {
+$nodeVersion = & $nodePath --version
+if ($LASTEXITCODE -ne 0 -or $nodeVersion -notmatch '^v(\d+)\.' -or [int]$Matches[1] -lt 22) {
     throw 'Install Node.js 22 or later before setting up the Codex helper.'
 }
 if (-not $CodexExe) {
