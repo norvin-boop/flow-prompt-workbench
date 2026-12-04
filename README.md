@@ -1,4 +1,4 @@
-# Flow Prompt Workbench 1.7.0
+# Flow Prompt Workbench 1.7.1
 
 A Chrome and Microsoft Edge sidebar with saved Google Flow Agent prompts.
 

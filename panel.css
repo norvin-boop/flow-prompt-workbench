@@ -26,6 +26,7 @@ body { margin: 0; min-width: 240px; background: var(--page); color: var(--ink); 
 .topline, .connection { grid-column: 1 / -1; }
 .topline, .connection, .buttons, .style-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .connection { justify-content: space-between; }
+.brand-icon { display: block; flex: 0 0 24px; }
 h1, h2, h3 { margin: 0; line-height: 1.16; }
 h1 { font-size: 19px; font-weight: 900; letter-spacing: -.6px; }
 h2 { font-size: 19px; font-weight: 850; letter-spacing: -.3px; }
