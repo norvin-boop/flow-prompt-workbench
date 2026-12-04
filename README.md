@@ -1,4 +1,4 @@
-# Flow Prompt Workbench 1.7.1
+# Flow Prompt Workbench 1.7.2
 
 A Chrome and Microsoft Edge sidebar with saved Google Flow Agent prompts.
 
@@ -13,7 +13,7 @@ A Chrome and Microsoft Edge sidebar with saved Google Flow Agent prompts.
 
 Starting with v1.7.0, Workbench checks the public `main` branch on GitHub about every 10 minutes while the browser is running. When the manifest has a higher version, the browser toolbar shows **NEW** and the sidebar offers **Download Update ZIP**. The check reads the public manifest and requires no GitHub account.
 
-Under **Presets & Settings → Extension Updates**, use **Check Now** or turn off scheduled checks. For unpacked installations, extract the ZIP and replace the files in the same local extension folder, then select **Reload** in the browser’s Extensions page. Keeping the folder preserves the extension identity and local data. GitHub checks do not install code. Chrome Web Store, Edge Add-ons, or managed distribution can provide browser-managed installation of updates.
+Click **Update** beside the sidebar version to check immediately. It changes to **Up to date** when the installed build is current, or **Update to v…** when a newer build is ready. Click the versioned button to open the download. Under **Presets & Settings → Extension Updates**, you can also use **Check Now** or turn off scheduled checks. For unpacked installations, extract the ZIP and replace the files in the same local extension folder, then select **Reload** in the browser’s Extensions page. Keeping the folder preserves the extension identity and local data. GitHub checks do not install code. Chrome Web Store, Edge Add-ons, or managed distribution can provide browser-managed installation of updates.
 
 When shipping an update through GitHub, bump `manifest.json`’s version and push the completed change to `main`. Commits that leave the version unchanged do not trigger a new-version notice. The ZIP link downloads the current `main` snapshot.
 

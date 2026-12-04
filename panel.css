@@ -32,7 +32,11 @@ h1 { font-size: 19px; font-weight: 900; letter-spacing: -.6px; }
 h2 { font-size: 19px; font-weight: 850; letter-spacing: -.3px; }
 h3 { font-size: 14px; font-weight: 800; }
 .version { border: 1px solid var(--border); padding: 1px 4px; font: 700 11px/1.5 Consolas, monospace; }
-.update-indicator { color: var(--green); }
+.version-controls { display: inline-flex; align-items: center; gap: 5px; }
+.update-indicator[data-state="available"] { background: var(--action); color: var(--button-ink); }
+.update-indicator[data-state="current"] { color: var(--green); }
+.update-indicator[data-state="error"] { color: var(--red); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .update-download { padding: 0; }
 .theme-label { color: var(--muted); font-size: 11px; }
 .theme { width: auto; margin: 0; padding: 2px 5px; }
