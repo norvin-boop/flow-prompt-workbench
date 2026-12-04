@@ -92,15 +92,23 @@
           <details class="relay" id="audit-settings">
             <summary>Agentic Assist · Personal Codex</summary>
             <div class="body">
-              <p class="hint">Use the Codex account signed in on this computer. The local helper sends the submitted script and shot plan to Codex.</p>
-              <p id="audit-connection" class="run-status" role="status">Codex helper is disconnected.</p>
-              <button type="button" class="text-button" id="audit-copy-id">Copy Extension ID</button>
-              <a href="https://github.com/norvin-boop/flow-prompt-workbench#agentic-assist-with-personal-codex" target="_blank" rel="noreferrer">Personal Codex setup ↗</a>
-              <label>Local helper pairing code<input type="password" id="audit-pairing" maxlength="43" autocomplete="off" spellcheck="false"></label>
-              <div class="buttons">
-                <button id="audit-connect" type="button">Pair Codex Helper</button>
-                <button id="audit-disconnect" class="secondary" type="button" disabled>Disconnect</button>
-              </div>
+              <p class="hint">Connects automatically to your Codex CLI sign-in after the one-time Windows setup.</p>
+              <p id="audit-connection" class="run-status" role="status">Checking for your local Codex sign-in…</p>
+              <button id="audit-detect" class="secondary" type="button">Check Connection</button>
+              <details class="relay">
+                <summary>One-time setup &amp; manual pairing</summary>
+                <div class="body">
+                  <a href="https://github.com/norvin-boop/flow-prompt-workbench#agentic-assist-with-personal-codex" target="_blank" rel="noreferrer">Personal Codex setup ↗</a>
+                  <button type="button" class="secondary" id="audit-copy-setup">Copy Windows Setup Command</button>
+                  <p class="hint">Run the copied command from the extracted Workbench folder, then reopen Workbench.</p>
+                  <button type="button" class="text-button" id="audit-copy-id">Copy Extension ID</button>
+                  <label>Manual pairing code<input type="password" id="audit-pairing" maxlength="43" autocomplete="off" spellcheck="false"></label>
+                  <div class="buttons">
+                    <button id="audit-connect" type="button">Pair Manually</button>
+                    <button id="audit-disconnect" class="secondary" type="button" disabled>Clear Manual Pairing</button>
+                  </div>
+                </div>
+              </details>
             </div>
           </details>
           <p class="hint">Let your assistant decide when a stage is ready. A Flow failure stops the run.</p>
@@ -217,7 +225,7 @@
     <details class="relay audit-action">
       <summary>Audit with My Codex</summary>
       <div class="body">
-        <p class="hint">Pair your local Codex helper in Presets &amp; Settings to review the written plan before generating frames.</p>
+        <p class="hint">Set up Personal Codex in Presets &amp; Settings to review the written plan before generating frames.</p>
         <label>Flow shot plan<textarea id="audit-plan" rows="5" maxlength="56000" placeholder="Paste the draft or revised shot plan from Flow"></textarea></label>
         <label>Approved sheet assignments<textarea id="audit-sheets" rows="3" maxlength="5000" placeholder="Char 1 = lead talent&#10;Loc 1 = kitchen"></textarea></label>
         <label>Script <span class="muted">(if missing from Project Setup)</span><textarea id="audit-script" rows="3" maxlength="36000"></textarea></label>

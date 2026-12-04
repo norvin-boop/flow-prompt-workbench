@@ -378,6 +378,10 @@ on('audit-copy-id', 'click', async () => {
   await navigator.clipboard.writeText(chrome.runtime.id);
   status('Extension ID copied.');
 });
+on('audit-copy-setup', 'click', async () => {
+  await navigator.clipboard.writeText('powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ".\\install-codex-helper.ps1" -ExtensionId "' + chrome.runtime.id + '"');
+  status('Copied the one-time setup command. Run it from the extracted Workbench folder.');
+});
 const installedVersion = chrome.runtime.getManifest().version;
 $('version').textContent = 'v' + installedVersion;
 setupUpdatePanel({ $, on, installed: installedVersion });

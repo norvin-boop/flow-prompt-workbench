@@ -1,4 +1,5 @@
 export const auditPort = 7464;
+export const nativeAuditHost = 'com.flow_prompt_workbench.codex';
 export const auditHostPermission = 'http://127.0.0.1/*';
 export const auditInputLimits = { script: 36000, plan: 56000, sheets: 5000, direction: 14000 };
 export const auditSchema = {

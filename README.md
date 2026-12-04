@@ -1,4 +1,4 @@
-# Flow Prompt Workbench 1.8.0
+# Flow Prompt Workbench 1.9.0
 
 A Chrome and Microsoft Edge sidebar with saved Google Flow Agent prompts.
 
@@ -72,19 +72,23 @@ The relay uses your existing assistant chat through the clipboard. Open a review
 
 ## Agentic Assist with personal Codex
 
-Use your local Codex sign-in to review a written shot plan. Your script, approved sheet assignments, shot plan, and planning instructions are sent to Codex when you click **Audit with My Codex**. Each specialist runs the helper on their own computer with their own sign-in.
+Workbench uses your local Codex sign-in to review a written shot plan. The browser starts the helper on demand after one-time Windows setup. No pairing code or terminal is needed after setup. Each specialist uses their own Codex account. The script, approved sheet assignments, and planning instructions are sent to Codex when the specialist starts an audit.
 
-1. Install Node.js 22 or later and the [Codex CLI](https://learn.chatgpt.com/docs/codex/cli). Run `codex login status` in a terminal. If the CLI is signed out, run `codex login` and sign in to your account.
-2. In Workbench, open **Presets & Settings → AI Review & Automation → Agentic Assist · Personal Codex** and select **Copy Extension ID**. From the extracted extension folder, run:
+1. Install Node.js 22 or later and the [Codex CLI](https://learn.chatgpt.com/docs/codex/cli). Run `codex login status` in a terminal. If the CLI is signed out, run `codex login`.
+2. In **Presets & Settings → AI Review & Automation → Agentic Assist · Personal Codex → One-time setup & manual pairing**, select **Copy Windows Setup Command**. Run it from the extracted extension folder. This registers the helper for your current Windows user in Chrome and Edge, with access limited to the copied extension ID. If the install script is blocked because it was downloaded, review it locally and unblock the trusted script file before retrying. Your organization's PowerShell and browser policies still apply.
+3. Reopen Workbench or select **Check Connection**. The status should say **Connected to your local Codex sign-in**. Keep Workbench in the same folder when upgrading it. If you move the folder or install under another extension ID, run setup for that copy. If setup cannot find `codex.exe`, supply its full path via `-CodexExe`.
+4. Under **Inputs → Workflow → Shot Direction → Audit with My Codex**, paste Flow's draft and the approved `Char` and `Loc` assignments. Enter the script here if it was supplied only in Flow. Select **Run Codex Audit**.
+5. If Codex suggests changes, **Insert Revision in Flow** prepares a draft in the linked Flow Agent composer. Review and send it yourself. You can paste the revised Flow plan back in for another audit.
+
+### Manual connection
+
+If automatic Windows setup is unavailable, use **Copy Extension ID** and run the existing Node.js helper from the extracted extension folder:
 
    ```powershell
    node codex-bridge.mjs "YOUR_EXTENSION_ID"
    ```
 
-   If the helper cannot find the CLI, pass the path to the Codex executable as a second argument. On Windows, use the native `codex.exe` path. The helper uses localhost port 7464. Keep the terminal open.
-3. Enter the pairing code printed by the helper and select **Pair Codex Helper**. Allow the local connection if prompted. The code belongs to that helper run. Pair again after restarting the helper.
-4. In the intended Flow project, draft shot direction as usual. Under **Inputs → Workflow → Shot Direction → Agentic Assist**, paste Flow’s draft and the approved `Char` and `Loc` assignments. Enter the script here if it was supplied only in Flow. Select **Audit with My Codex**.
-5. Review the findings. If Codex suggests changes, **Insert Revision in Flow** prepares a text draft in the linked Flow Agent composer. Review it and send it yourself. Paste Flow’s revised plan back into Workbench and click **Audit with My Codex** to check it again. Approve the final plan in Flow before generating start frames.
+If the helper cannot find the CLI, pass its executable path as a second argument. Enter the printed pairing code and select **Pair Manually**. Keep the terminal open. A restarted helper prints a new code.
 
 Agentic Assist reviews the written plan. Review generated media in Flow to verify the actual performance, continuity, and edit timing. The helper runs one audit at a time and stops on failure.
 

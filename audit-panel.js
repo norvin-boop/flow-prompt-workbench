@@ -1,7 +1,13 @@
-import { auditHostPermission, auditInput, auditPort, auditResult, revisionDraft } from './audit-contract.js';
+import { auditHostPermission, auditInput, auditPort, auditResult, nativeAuditHost, revisionDraft } from './audit-contract.js';
 
 const storageKey = 'workbench-codex-pairing';
 const verdicts = { ready: 'Ready for specialist approval', revise: 'Changes suggested', blocked: 'Needs more evidence' };
+
+async function callNative(type, input) {
+  const response = await chrome.runtime.sendNativeMessage(nativeAuditHost, { type, input });
+  if (!response?.ok) throw new Error(response?.message || 'The installed Codex helper returned no result.');
+  return response.result;
+}
 
 async function callHelper(key, path, input) {
   let response;
@@ -25,6 +31,9 @@ export function setupAuditPanel({ $, on, status, currentTarget, getContext, show
   let result = null;
   let operation = false;
   let pairing = false;
+  let localReady = false;
+  let detecting = false;
+  let nativeMessage = 'Checking for the installed Codex helper…';
   const evidence = new Map();
 
   function feedback(message, state = '') {
@@ -33,11 +42,12 @@ export function setupAuditPanel({ $, on, status, currentTarget, getContext, show
   }
 
   function render() {
-    $('audit-run').disabled = operation || pairing || !pairingKey;
+    $('audit-run').disabled = operation || pairing || !(localReady || pairingKey);
+    $('audit-detect').disabled = detecting || operation;
     $('audit-connect').disabled = pairing || operation;
     $('audit-disconnect').disabled = pairing || operation || !pairingKey;
     $('audit-stage').hidden = !result?.revision;
-    $('audit-stage').disabled = operation || !pairingKey;
+    $('audit-stage').disabled = operation;
     $('audit-revision-wrap').hidden = !result?.revision;
     $('audit-revision').value = result?.revision || '';
     $('audit-findings').replaceChildren(...(result?.findings || []).map(finding => {
@@ -49,8 +59,27 @@ export function setupAuditPanel({ $, on, status, currentTarget, getContext, show
   }
 
   function updateConnection(message) {
-    $('audit-connection').textContent = message || (pairingKey ? 'Codex helper paired for this browser session.' : 'Codex helper is disconnected.');
+    $('audit-connection').textContent = message || (localReady ? 'Connected to your local Codex sign-in.'
+      : pairingKey ? 'Connected through manual pairing for this browser session.' : nativeMessage);
     render();
+  }
+
+  async function detectHelper() {
+    if (detecting || operation) return;
+    detecting = true;
+    updateConnection('Checking for your local Codex sign-in…');
+    try {
+      await callNative('status');
+      localReady = true;
+    } catch (error) {
+      localReady = false;
+      nativeMessage = /not found|not registered|not allowed|sendNativeMessage/i.test(error.message)
+        ? 'Install the local Codex helper once to connect automatically.'
+        : 'Codex helper unavailable. ' + error.message;
+    } finally {
+      detecting = false;
+      updateConnection();
+    }
   }
 
   function input() {
@@ -67,6 +96,7 @@ export function setupAuditPanel({ $, on, status, currentTarget, getContext, show
     return target;
   }
 
+  on('audit-detect', 'click', detectHelper);
   on('audit-connect', 'click', async () => {
     const code = $('audit-pairing').value.trim();
     if (!/^[A-Za-z0-9_-]{43}$/.test(code)) throw new Error('Enter the pairing code from the local Codex helper.');
@@ -95,7 +125,7 @@ export function setupAuditPanel({ $, on, status, currentTarget, getContext, show
     await chrome.storage.session.remove(storageKey);
     pairingKey = '';
     result = null;
-    feedback('Pair the local Codex helper to audit.');
+    feedback(localReady ? 'The installed Codex helper is connected.' : 'Install or pair the local Codex helper to audit.');
     updateConnection();
   });
 
@@ -110,7 +140,7 @@ export function setupAuditPanel({ $, on, status, currentTarget, getContext, show
   }
 
   on('audit-run', 'click', async () => {
-    if (operation || !pairingKey) return;
+    if (operation || !(localReady || pairingKey)) return;
     const target = await requireFlow();
     if (operation || target.key !== projectKey) return;
     const job = input();
@@ -120,7 +150,7 @@ export function setupAuditPanel({ $, on, status, currentTarget, getContext, show
     feedback('Codex is reviewing the written shot plan…', 'working');
     render();
     try {
-      const verdict = auditResult(await callHelper(pairingKey, '/audit', job));
+      const verdict = auditResult(await (localReady ? callNative('audit', job) : callHelper(pairingKey, '/audit', job)));
       const current = await requireFlow();
       if (target.key !== projectKey || target.key !== current.key || target.tabId !== current.tabId
           || JSON.stringify(input()) !== snapshot) throw new Error('Project or audit evidence changed. Run a new audit when ready.');
@@ -160,6 +190,11 @@ export function setupAuditPanel({ $, on, status, currentTarget, getContext, show
     pairingKey = saved[storageKey] || '';
     updateConnection();
   }).catch(error => updateConnection(error.message));
+  if (typeof chrome.runtime?.sendNativeMessage === 'function') detectHelper();
+  else {
+    nativeMessage = 'Automatic connection is unavailable in this browser.';
+    updateConnection();
+  }
   render();
   return {
     load(key) {
