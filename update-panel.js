@@ -1,4 +1,5 @@
 import { downloadUrl, newerVersion, updatePreference, updateState } from './updates.js';
+import { storeBuild } from './distribution.js';
 
 export function setupUpdatePanel({ $, on, installed }) {
   let state;
@@ -10,13 +11,13 @@ export function setupUpdatePanel({ $, on, installed }) {
     button.disabled = checking;
     button.dataset.state = checking ? 'checking' : available ? 'available'
       : checkedManually && state?.error ? 'error' : checkedManually && state?.version ? 'current' : 'idle';
-    const labels = { checking: 'Checking…', available: 'Update to v' + state?.version,
+    const labels = { checking: 'Checking…', available: (storeBuild ? 'Install v' : 'Update to v') + state?.version,
       error: 'Retry update', current: 'Up to date', idle: 'Update' };
     button.textContent = labels[button.dataset.state];
-    button.title = available ? 'Open the download for Workbench v' + state.version : state?.error || 'Check for a Workbench update';
-    $('update-download').hidden = !available;
-    $('update-status').textContent = checking ? 'Checking GitHub…'
-      : available ? 'Workbench v' + state.version + ' is available.' + (state.error ? ' ' + state.error : '')
+    button.title = available ? (storeBuild ? 'Restart Workbench to install v' : 'Open the download for Workbench v') + state.version : state?.error || 'Check for a Workbench update';
+    $('update-download').hidden = storeBuild || !available;
+    $('update-status').textContent = checking ? (storeBuild ? 'Checking with the browser…' : 'Checking GitHub…')
+      : available ? 'Workbench v' + state.version + (storeBuild ? ' is ready. Finish any active work before installing.' : ' is available.') + (state.error ? ' ' + state.error : '')
       : state?.error || (state?.version ? 'Workbench v' + installed + ' is up to date.' : 'Waiting for the first version check.');
     $('update-time').hidden = !state?.checkedAt;
     $('update-time').textContent = state?.checkedAt ? 'Last check · ' + new Date(state.checkedAt).toLocaleString() : '';
@@ -43,8 +44,14 @@ export function setupUpdatePanel({ $, on, installed }) {
   }
 
   $('download-update').href = downloadUrl;
+  $('update-automatic').hidden = storeBuild;
+  $('update-store-info').hidden = !storeBuild;
   on('open-update', 'click', () => {
     if (!newerVersion(state?.version, installed)) return checkNow();
+    if (storeBuild) {
+      if (confirm('Restart Workbench to install the update? Finish any active audit or upload first.')) chrome.runtime.reload();
+      return;
+    }
     $('tab-settings').click();
     $('updates-card').open = true;
     $('updates-card').scrollIntoView({ block: 'nearest' });

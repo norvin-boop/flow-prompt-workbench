@@ -1,0 +1,52 @@
+name: Package and submit Workbench stores
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: workbench-store-publishing
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the tag is on main
+        run: git merge-base --is-ancestor HEAD refs/remotes/origin/main
+      - name: Verify syntax and build store packages
+        id: package
+        run: |
+          for script in *.js *.mjs scripts/*.mjs; do node --check "$script" || exit 1; done
+          python3 scripts/package-store.py --tag "$GITHUB_REF_NAME"
+      - name: Save packages
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: workbench-store-packages
+          path: dist/*.zip
+          if-no-files-found: error
+      - name: Submit to Chrome Web Store
+        if: vars.CHROME_EXTENSION_ID != ''
+        env:
+          CHROME_EXTENSION_ID: ${{ vars.CHROME_EXTENSION_ID }}
+          CHROME_PUBLISHER_ID: ${{ vars.CHROME_PUBLISHER_ID }}
+          CHROME_CLIENT_ID: ${{ secrets.CHROME_CLIENT_ID }}
+          CHROME_CLIENT_SECRET: ${{ secrets.CHROME_CLIENT_SECRET }}
+          CHROME_REFRESH_TOKEN: ${{ secrets.CHROME_REFRESH_TOKEN }}
+        run: node scripts/publish-store.mjs chrome dist/flow-prompt-workbench-store.zip
+      - name: Submit to Edge Add-ons
+        if: "!cancelled() && steps.package.outcome == 'success' && vars.EDGE_PRODUCT_ID != ''"
+        env:
+          EDGE_PRODUCT_ID: ${{ vars.EDGE_PRODUCT_ID }}
+          EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+          EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+        run: node scripts/publish-store.mjs edge dist/flow-prompt-workbench-store.zip

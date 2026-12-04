@@ -1,4 +1,4 @@
-# Flow Prompt Workbench 1.9.0
+# Flow Prompt Workbench 1.10.0
 
 A Chrome and Microsoft Edge sidebar with saved Google Flow Agent prompts.
 
@@ -11,11 +11,13 @@ A Chrome and Microsoft Edge sidebar with saved Google Flow Agent prompts.
 
 ## GitHub update checks
 
-Starting with v1.7.0, Workbench checks the public `main` branch on GitHub about every 10 minutes while the browser is running. When the manifest has a higher version, the browser toolbar shows **NEW** and the sidebar offers **Download Update ZIP**. The check reads the public manifest and requires no GitHub account.
+Unpacked builds check the public `main` branch on GitHub about every 10 minutes while the browser is running. When the manifest has a higher version, the browser toolbar shows **NEW** and the sidebar offers **Download Update ZIP**. The check reads the public manifest and requires no GitHub account.
 
 Click **Update** beside the sidebar version to check immediately. It changes to **Up to date** when the installed build is current, or **Update to v…** when a newer build is ready. Click the versioned button to open the download. Under **Presets & Settings → Extension Updates**, you can also use **Check Now** or turn off scheduled checks. For unpacked installations, extract the ZIP and replace the files in the same local extension folder, then select **Reload** in the browser’s Extensions page. Keeping the folder preserves the extension identity and local data. GitHub checks do not install code. Chrome Web Store, Edge Add-ons, or managed distribution can provide browser-managed installation of updates.
 
 When shipping an update through GitHub, bump `manifest.json`’s version and push the completed change to `main`. Commits that leave the version unchanged do not trigger a new-version notice. The ZIP link downloads the current `main` snapshot.
+
+Store builds use browser-managed updates. **Update** asks the browser to check. When a version has been downloaded, **Install v…** lets you restart Workbench when your active work is complete. Users who install from a store update through that store. See [Store publishing](docs/store-publishing.md) for the first listings and tagged GitHub releases.
 
 ## Project setup
 
@@ -73,6 +75,8 @@ The relay uses your existing assistant chat through the clipboard. Open a review
 ## Agentic Assist with personal Codex
 
 Workbench uses your local Codex sign-in to review a written shot plan. The browser starts the helper on demand after one-time Windows setup. No pairing code or terminal is needed after setup. Each specialist uses their own Codex account. The script, approved sheet assignments, and planning instructions are sent to Codex when the specialist starts an audit.
+
+For a store installation, download and extract the [Workbench source ZIP](https://github.com/norvin-boop/flow-prompt-workbench/archive/refs/heads/main.zip) to a permanent folder for the one-time Codex and Drive helper setup. You can also use the helper ZIP from the release workflow. Open the store-installed sidebar when copying the extension ID. Store extension updates do not replace your local helper files.
 
 1. Install Node.js 22 or later and the [Codex CLI](https://learn.chatgpt.com/docs/codex/cli). Run `codex login status` in a terminal. If the CLI is signed out, run `codex login`.
 2. In **Presets & Settings → AI Review & Automation → Agentic Assist · Personal Codex → One-time setup & manual pairing**, select **Copy Windows Setup Command**. Run it from the extracted extension folder. This registers the helper for your current Windows user in Chrome and Edge, with access limited to the copied extension ID. If the install script is blocked because it was downloaded, review it locally and unblock the trusted script file before retrying. Your organization's PowerShell and browser policies still apply.

@@ -1,4 +1,5 @@
 import { newerVersion, readGitHubVersion, updateAlarm, updateMinutes, updatePreference, updateState } from './updates.js';
+import { storeBuild } from './distribution.js';
 
 let pendingCheck;
 let schedule = Promise.resolve();
@@ -35,8 +36,38 @@ function checkVersion() {
   return pendingCheck;
 }
 
+async function recordStoreUpdate(version) {
+  const state = { version, checkedAt: Date.now() };
+  await chrome.storage.local.set({ [updateState]: state });
+  await updateBadge(state);
+  return state;
+}
+
+function checkStore() {
+  if (pendingCheck) return pendingCheck;
+  pendingCheck = (async () => {
+    const installed = chrome.runtime.getManifest().version;
+    const outcome = await chrome.runtime.requestUpdateCheck();
+    if (outcome.status === 'update_available' && newerVersion(outcome.version, installed)) {
+      return recordStoreUpdate(outcome.version);
+    }
+    const existing = (await chrome.storage.local.get(updateState))[updateState];
+    if (newerVersion(existing?.version, installed)) return existing;
+    if (outcome.status === 'throttled') {
+      return { checkedAt: Date.now(), error: 'The browser recently checked for updates. Try again later.' };
+    }
+    if (outcome.status !== 'no_update') throw new Error('The browser could not confirm the update status.');
+    return { version: installed, checkedAt: Date.now() };
+  })().finally(() => { pendingCheck = undefined; });
+  return pendingCheck;
+}
+
 async function syncSchedule(checkOnStartup) {
   const saved = await chrome.storage.local.get([updatePreference, updateState]);
+  if (storeBuild) {
+    await updateBadge(saved[updateState]);
+    return;
+  }
   if (saved[updatePreference] === false) {
     await chrome.alarms.clear(updateAlarm);
     await updateBadge(saved[updateState]);
@@ -58,7 +89,12 @@ chrome.runtime.onInstalled.addListener(() => {
   refreshSchedule(true);
 });
 chrome.runtime.onStartup.addListener(() => refreshSchedule(true));
-chrome.alarms.onAlarm.addListener(alarm => {
+if (storeBuild) {
+  chrome.runtime.onUpdateAvailable.addListener(({ version }) => {
+    if (newerVersion(version, chrome.runtime.getManifest().version)) recordStoreUpdate(version).catch(reportFailure);
+  });
+}
+chrome.alarms?.onAlarm.addListener(alarm => {
   if (alarm.name !== updateAlarm) return;
   chrome.storage.local.get(updatePreference).then(saved => {
     if (saved[updatePreference] !== false) return checkVersion();
@@ -69,7 +105,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
 });
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (sender.id !== chrome.runtime.id || sender.url !== chrome.runtime.getURL('panel.html') || message?.type !== 'workbench:update-check') return;
-  checkVersion().then(state => respond({ state }), error => respond({ error: error.message }));
+  (storeBuild ? checkStore() : checkVersion()).then(state => respond({ state }), error => respond({ error: error.message }));
   return true;
 });
 
