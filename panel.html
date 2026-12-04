@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -31,23 +31,17 @@
     <section id="pane-inputs" role="tabpanel" aria-labelledby="tab-inputs" tabindex="0">
       <p class="notice" id="no-project">Open a project in <a href="https://flow.google.com/" target="_blank" rel="noreferrer">Google Flow</a> and turn on Agent.</p>
       <div id="project" hidden>
-      <details class="card" id="setup">
+      <details class="card" id="setup" open>
         <summary>Project Setup <span id="route"></span></summary>
         <div class="body">
-          <div class="columns">
+          <div class="setup-fields">
+            <label>Visual style<select id="styleId"></select></label>
             <label>Video model<select id="model"><option value="veo">Veo 3.1 Lite</option><option value="omni">Omni Flash 1.2</option></select></label>
-            <label id="veo-length">Clip length<select id="veoSeconds"><option value="4">4 seconds</option><option value="6">6 seconds</option><option value="8">8 seconds</option></select></label>
-            <label id="omni-length" hidden>Clip length<select id="omniSeconds"><option value="8">8 seconds</option><option value="9">9 seconds</option><option value="10">10 seconds</option><option value="11">11 seconds</option><option value="12">12 seconds</option><option value="13">13 seconds</option><option value="14">14 seconds</option><option value="15">15 seconds</option></select></label>
-          </div>
-          <label>Audio mode<select id="audio" aria-describedby="audio-help"><option value="" disabled>Choose audio mode</option><option value="dialogue">Character dialogue</option><option value="narration">Voice-over narration</option><option value="silent">No spoken audio</option></select></label>
-          <p id="audio-help" class="hint"></p>
-          <div class="columns">
-            <label>Demographic (MC)<select id="demographic"><option value="">From script</option><option value="femaleYoung">Female Young</option><option value="femaleOld">Female Old</option><option value="maleYoung">Male Young</option><option value="maleOld">Male Old</option></select></label>
+            <label>Audio<select id="audio" aria-describedby="audio-help"><option value="" disabled>Choose audio mode</option><option value="dialogue">Character dialogue</option><option value="narration">Voice-over narration</option><option value="silent">No spoken audio</option></select></label>
             <label>Aspect Ratio<select id="aspectRatio" aria-describedby="ratio-help"><option value="">Flow default</option><option value="9:16">9×16</option><option value="16:9">16×9</option><option value="1:1">1×1</option><option value="4:5">4×5</option></select></label>
           </div>
+          <p id="audio-help" class="visually-hidden"></p>
           <p id="ratio-help" class="hint" hidden>Prompts request a 9×16 source framed for this crop in editing.</p>
-          <label>Script <span class="muted">(optional if supplied in Flow)</span><textarea id="script" rows="3" placeholder="Paste your script"></textarea></label>
-          <label>Visual style<select id="styleId"></select></label>
           <div id="style-preview" class="style-preview" hidden>
             <button id="zoom-style" class="image-button" type="button" aria-label="Enlarge style reference"><img id="style-image" alt=""></button>
             <div class="style-tools">
@@ -56,12 +50,22 @@
             </div>
           </div>
           <p id="style-help" class="hint">Attach your selected reference image in Flow before generating sheets.</p>
-          <label>Upload folder <span class="muted">(optional Google Drive link)</span><input id="uploadFolder" type="url" placeholder="https://drive.google.com/drive/folders/…"></label>
+          <details class="relay setup-more">
+            <summary>Script &amp; more settings</summary>
+            <div class="body">
+              <label>Script <span class="muted">(optional if supplied in Flow)</span><textarea id="script" rows="3" placeholder="Paste your script"></textarea></label>
+              <div class="columns">
+                <label>Demographic (MC)<select id="demographic"><option value="">From script</option><option value="femaleYoung">Female Young</option><option value="femaleOld">Female Old</option><option value="maleYoung">Male Young</option><option value="maleOld">Male Old</option></select></label>
+                <label id="veo-length">Clip length<select id="veoSeconds"><option value="4">4 seconds</option><option value="6">6 seconds</option><option value="8">8 seconds</option></select></label>
+                <label id="omni-length" hidden>Clip length<select id="omniSeconds"><option value="8">8 seconds</option><option value="9">9 seconds</option><option value="10">10 seconds</option><option value="11">11 seconds</option><option value="12">12 seconds</option><option value="13">13 seconds</option><option value="14">14 seconds</option><option value="15">15 seconds</option></select></label>
+              </div>
+              <label>Upload folder <span class="muted">(optional Google Drive link)</span><input id="uploadFolder" type="url" placeholder="https://drive.google.com/drive/folders/…"></label>
+            </div>
+          </details>
         </div>
       </details>
       <section aria-labelledby="workflow-heading" class="workflow">
         <h2 id="workflow-heading">Workflow</h2>
-        <p class="hint">Work from top to bottom in one Agent session. Review and send prepared drafts in Flow.</p>
         <ol id="actions"></ol>
       </section>
       </div>
@@ -211,19 +215,19 @@
   </main>
   <template id="audit-template">
     <details class="relay audit-action">
-      <summary>Agentic Assist · Audit Shot Direction</summary>
+      <summary>Audit with My Codex</summary>
       <div class="body">
         <p class="hint">Pair your local Codex helper in Presets &amp; Settings to review the written plan before generating frames.</p>
         <label>Flow shot plan<textarea id="audit-plan" rows="5" maxlength="56000" placeholder="Paste the draft or revised shot plan from Flow"></textarea></label>
         <label>Approved sheet assignments<textarea id="audit-sheets" rows="3" maxlength="5000" placeholder="Char 1 = lead talent&#10;Loc 1 = kitchen"></textarea></label>
         <label>Script <span class="muted">(if missing from Project Setup)</span><textarea id="audit-script" rows="3" maxlength="36000"></textarea></label>
-        <button id="audit-run" type="button" disabled>Audit with My Codex</button>
-        <p id="audit-status" class="run-status" role="status">Paste the current Flow draft to start.</p>
+        <button id="audit-run" type="button" disabled>Run Codex Audit</button>
         <ul id="audit-findings" class="audit-findings" hidden></ul>
         <label id="audit-revision-wrap" hidden>Proposed revision<textarea id="audit-revision" rows="6" readonly></textarea></label>
         <button id="audit-stage" type="button" class="secondary" hidden>Insert Revision in Flow</button>
       </div>
     </details>
+    <p id="audit-status" class="run-status" role="status">Paste the current Flow draft to start.</p>
   </template>
   <dialog id="style-dialog" aria-labelledby="zoom-title">
     <div class="zoom-heading"><h2 id="zoom-title">Style reference</h2><form method="dialog"><button class="secondary" type="submit">Close</button></form></div>

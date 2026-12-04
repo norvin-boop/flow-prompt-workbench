@@ -1,4 +1,4 @@
-# Flow Prompt Workbench 1.7.2
+# Flow Prompt Workbench 1.8.0
 
 A Chrome and Microsoft Edge sidebar with saved Google Flow Agent prompts.
 
@@ -19,7 +19,7 @@ When shipping an update through GitHub, bump `manifest.json`’s version and pus
 
 ## Project setup
 
-**Inputs** contains Project Setup and the ordered Workflow. **Presets & Settings** contains AI Review & Automation, Style Library, Edit Presets, and Appearance. **Output** shows the active project’s status and delivery file.
+**Inputs** contains Project Setup and the ordered Workflow. The workflow rail highlights the open stage, and each stage expands to show its actions. **Script & more settings** contains the script, clip length, demographic, and upload folder. **Presets & Settings** contains AI Review & Automation, Style Library, Edit Presets, and Appearance. **Output** shows the active project’s status and delivery file.
 
 - Choose the video model, clip length and audio mode. **Character dialogue** directs on-screen speech with lip-sync. **Voice-over narration** directs off-screen narration and silent character performance. **No spoken audio** leaves out dialogue and narration. A project with the old combined speech checkbox enabled asks for an explicit audio choice.
 - **Demographic (MC)** sets the lead as a young or older adult woman or man. **Aspect Ratio** can request native 9×16 or 16×9 framing, or a 9×16 source composed for a 1×1 or 4×5 crop in editing. These selections carry into the relevant Flow prompts and AI reviews. Existing projects keep script-defined casting and Flow’s framing setting until you select an option.
@@ -92,5 +92,5 @@ Agentic Assist reviews the written plan. Review generated media in Flow to verif
 
 **Edit Presets** saves your preferred wording. Shot direction, video generation, and revision prompts have independent presets for each audio mode. The extension adds the relevant project context when preparing a prompt.
 
-Choose **System**, **Light**, or **Dark** under **Appearance**. Appearance, presets, project settings, and style images are saved locally in the browser profile. Chrome and Edge each maintain their own library.
+The navy glass theme uses **Dark** by default. Choose **System**, **Light**, or **Dark** under **Appearance**. Appearance, presets, project settings, and style images are saved locally in the browser profile. Chrome and Edge each maintain their own library.
 

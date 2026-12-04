@@ -78,7 +78,7 @@ function selectedStyle() {
 
 function showStyleOptions() {
   $('styleId').replaceChildren(
-    new Option('Use a reference attached in Flow', ''),
+    new Option('Use Flow reference', ''),
     ...styles.map(style => new Option(style.name, style.id))
   );
   const style = selectedStyle();
@@ -201,7 +201,7 @@ async function refresh() {
     $('preview-card').open = false;
     $('preview').value = '';
     if (next) {
-      $('setup').open = !saved || !settings.audio;
+      $('setup').open = true;
       showSettings();
       status('Choose a workflow action.');
     } else {
@@ -289,33 +289,68 @@ async function prepare(action) {
 }
 
 function setupActions() {
-  stages.forEach((stage, index) => {
+  let closeOpenStage;
+  for (const stage of stages) {
+    const [[firstAction, firstLabel], ...otherActions] = stage.actions;
+    const isSheets = firstAction === 'createSheets';
     const item = document.createElement('li');
     const header = document.createElement('div');
     const step = document.createElement('span');
     const heading = document.createElement('h3');
+    const toggle = button(stage.title, 'stage-toggle');
+    const content = document.createElement('div');
     const hint = document.createElement('p');
     item.className = 'stage';
     header.className = 'stage-heading';
     step.className = 'step';
-    step.textContent = index + 1;
-    heading.textContent = stage.title;
+    step.setAttribute('aria-hidden', 'true');
+    content.className = 'stage-body';
+    content.id = 'stage-' + firstAction;
+    toggle.setAttribute('aria-controls', content.id);
     hint.className = 'hint';
     hint.textContent = stage.note;
-    header.append(step, heading);
-    item.append(header, hint);
-    for (const [action, name] of stage.actions) {
-      const run = button(name);
+    content.append(hint);
+    heading.append(toggle);
+    header.append(heading);
+
+    function actionButton(action, name, className) {
+      const run = button(name, className);
+      run.addEventListener('click', () => prepare(action).catch(error => status(error.message, true)));
+      return run;
+    }
+
+    if (isSheets) header.append(actionButton(firstAction, firstLabel, 'stage-quick secondary'));
+    const actions = isSheets ? otherActions : stage.actions;
+    for (const [action, name] of actions) {
+      const run = actionButton(action, name, action === firstAction ? 'stage-action' : 'stage-action secondary');
       const arrow = document.createElement('span');
       arrow.textContent = '→';
       arrow.setAttribute('aria-hidden', 'true');
       run.append(arrow);
-      run.addEventListener('click', () => prepare(action).catch(error => status(error.message, true)));
-      item.append(run);
+      content.append(run);
     }
-    if (stage.actions.some(([action]) => action === 'plan')) item.append($('audit-template').content.cloneNode(true));
+
+    function showStage(open) {
+      item.dataset.open = String(open);
+      content.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      if (open) {
+        closeOpenStage?.();
+        closeOpenStage = () => showStage(false);
+      } else {
+        closeOpenStage = undefined;
+      }
+    }
+
+    toggle.addEventListener('click', () => showStage(content.hidden));
+    const isShotDirection = firstAction === 'plan';
+    if (isShotDirection) content.append($('audit-template').content.cloneNode(true));
+    item.append(step, header, content);
     $('actions').append(item);
-  });
+    content.hidden = true;
+    toggle.setAttribute('aria-expanded', 'false');
+    if (isShotDirection) showStage(true);
+  }
   for (const [action, name] of optionActions) {
     $('preset-action').add(new Option(name, action));
   }
@@ -459,7 +494,7 @@ try {
     }
     await chrome.storage.local.set({ [presetsStorage]: overrides });
   }
-  $('theme').value = saved.theme || 'system';
+  $('theme').value = saved.theme || 'dark';
   document.documentElement.dataset.theme = $('theme').value;
   showPreset();
   styles = await readStyles();

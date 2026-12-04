@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Flow Prompt Workbench",
-  "version": "1.7.2",
+  "version": "1.8.0",
   "description": "Saved prompts and approval tracking for Google Flow production projects.",
   "permissions": ["sidePanel", "storage", "clipboardWrite", "alarms"],
   "host_permissions": ["https://raw.githubusercontent.com/*"],

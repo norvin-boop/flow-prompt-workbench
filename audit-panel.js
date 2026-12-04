@@ -117,7 +117,7 @@ export function setupAuditPanel({ $, on, status, currentTarget, getContext, show
     const snapshot = JSON.stringify(job);
     operation = true;
     result = null;
-    feedback('Codex is reviewing the written shot plan…');
+    feedback('Codex is reviewing the written shot plan…', 'working');
     render();
     try {
       const verdict = auditResult(await callHelper(pairingKey, '/audit', job));
